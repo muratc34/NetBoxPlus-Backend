@@ -270,7 +270,8 @@ Migrator'daki seed):
   kendi oturumunu bitirmek çıkış gibi cookie'yi de temizler. Giriş, kayıt ve şifre değiştirmede tarayıcının `User-Agent`'ı Auth'a iletilir
   (en fazla 512 karakter). **Profil kilidi** `POST /session/profiles/{id}/unlock`
   (oturum + CSRF, `Credentials` limiti): Auth'un `/profiles/{id}/unlock`'una gider, başarıda oturumu kilidi altında **hemen** yeniler (yeni
-  erişim token'ı profili taşır); diğer yanıtlar aynen. Parola alan veya e-posta gönderen uçlar `Credentials`
+  erişim token'ı profili taşır); diğer yanıtlar aynen. `GET /session` yanıtı token'ın `profile_unlocked` claim'lerini `unlockedProfiles` olarak verir
+  (web token'ı göremez, hangi kilitli profilin bu girişte açık olduğunu buradan bilir). Parola alan veya e-posta gönderen uçlar `Credentials`
   limitindedir. Ayarlar `ConnectionStrings:Valkey`, `Session`, `RateLimiting:Credentials`.
 - **Web sunucusu (SSR):** Next sunucusu `X-NetBoxPlus-Server-Key` ile tanınır (`ServerClient:Key`, en az 32 karakter;
   lokalde `GATEWAY_SERVER_KEY`), sadece `public` route'larda. İstek `X-Forwarded-For`'daki tek IP'nin kendi partition'ına

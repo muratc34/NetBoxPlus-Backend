@@ -33,7 +33,8 @@ public sealed record EndedSessionsResponse(IReadOnlyList<Guid> Ids);
 
 public sealed record UnlockProfileRequest(string? Pin);
 
-public sealed record SessionResponse(Guid UserId, string Email, IReadOnlyList<string> Roles, IReadOnlyList<string> Permissions, string CsrfToken);
+/// <param name="UnlockedProfiles">Locked profiles this session has opened with their PIN; the services let it use them.</param>
+public sealed record SessionResponse(Guid UserId, string Email, IReadOnlyList<string> Roles, IReadOnlyList<string> Permissions, string CsrfToken, IReadOnlyList<Guid> UnlockedProfiles);
 
 /// <summary>
 /// The gateway's own endpoints for browser sessions: <c>/session/...</c> for the customer
@@ -564,7 +565,8 @@ internal static class SessionEndpoints
             token.GetClaim("email").Value,
             [.. token.Claims.Where(claim => claim.Type == "role").Select(claim => claim.Value)],
             [.. token.Claims.Where(claim => claim.Type == "permission").Select(claim => claim.Value)],
-            session.CsrfToken);
+            session.CsrfToken,
+            [.. token.Claims.Where(claim => claim.Type == "profile_unlocked").Select(claim => Guid.TryParse(claim.Value, out var id) ? id : Guid.Empty).Where(id => id != Guid.Empty)]);
     }
 
     private static IResult NoStore(HttpContext context, IResult result)

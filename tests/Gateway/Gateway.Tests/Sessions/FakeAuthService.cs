@@ -256,6 +256,15 @@ public sealed class FakeAuthService : IAsyncDisposable
         claims.Add(new Claim("role", account.Admin ? "Administrator" : "Customer"));
         claims.Add(new Claim("permission", account.Admin ? "auth:users:read" : "catalog:movies:watch"));
 
+        // Like the real service: a session's tokens name the profiles opened in it.
+        foreach (var (profileId, bearer) in ProfileUnlocks)
+        {
+            if (new JsonWebToken(bearer).GetClaim("sid").Value == account.SessionId.ToString())
+            {
+                claims.Add(new Claim("profile_unlocked", profileId.ToString()));
+            }
+        }
+
         var accessToken = new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
         {
             Subject = new ClaimsIdentity(claims),

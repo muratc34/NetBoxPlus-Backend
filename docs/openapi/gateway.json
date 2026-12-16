@@ -1299,7 +1299,8 @@
           "email",
           "roles",
           "permissions",
-          "csrfToken"
+          "csrfToken",
+          "unlockedProfiles"
         ],
         "type": "object",
         "properties": {
@@ -1324,6 +1325,13 @@
           },
           "csrfToken": {
             "type": "string"
+          },
+          "unlockedProfiles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         }
       },
