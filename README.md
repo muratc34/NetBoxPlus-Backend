@@ -51,11 +51,11 @@ blob storage with short-lived SAS URLs.
 
 | Service | Responsibility | Publishes | Consumes |
 |---|---|---|---|
-| **Auth** | Accounts, profiles, roles and permissions, access and refresh tokens, e-mail verification and change, password reset, account deletion | `UserRegistered`, `Profile*`, `EmailVerificationRequested`, `EmailVerified`, `EmailChangeRequested`, `EmailChanged`, `PasswordResetRequested`, `PasswordChanged`, `UserDeleted` | — |
+| **Auth** | Accounts, profiles, roles and permissions, access and refresh tokens, e-mail verification and change, password reset, signed-in devices, profile PINs, account deletion | `UserRegistered`, `SignedIn`, `Profile*`, `EmailVerificationRequested`, `EmailVerified`, `EmailChangeRequested`, `EmailChanged`, `PasswordResetRequested`, `PasswordChanged`, `UserDeleted` | — |
 | **Catalog** | Movies, series, people and genres in Turkish and English; full-text search; publishing rules; audio and subtitle languages; sorting by popularity; filters by age rating and by id | `PlayableChanged` | `Video*`, `PopularityUpdated` |
 | **Billing** | Plans, Stripe Checkout and customer portal, a mirror of Stripe subscriptions and invoices | `Subscription*`, `PaymentFailed` | `UserRegistered`, `EmailVerified`, `EmailChanged`, `UserDeleted` |
 | **Streaming** | Video upload and transcoding, dubbing and subtitles, trailers, playback sessions, screen limits, watch progress, My List, popularity | `Video*`, `PopularityUpdated` | `Profile*`, `Subscription*`, `PlayableChanged`, `UserDeleted` |
-| **Notification** | Queued, retried transactional e-mail | — | `UserRegistered`, `EmailVerificationRequested`, `EmailChangeRequested`, `EmailChanged`, `PasswordResetRequested`, `PasswordChanged`, `UserDeleted`, `SubscriptionActivated`, `SubscriptionCanceled`, `PaymentFailed` |
+| **Notification** | Queued, retried transactional e-mail; alerts for a sign-in from a new device | — | `UserRegistered`, `SignedIn`, `EmailVerificationRequested`, `EmailChangeRequested`, `EmailChanged`, `PasswordResetRequested`, `PasswordChanged`, `UserDeleted`, `SubscriptionActivated`, `SubscriptionCanceled`, `PaymentFailed` |
 | **Gateway** | Routing, CORS and rate limits per route group, cookie sessions for browsers, rate limits per visitor for the web app's server rendering | — | — |
 
 ### Key flows
@@ -88,6 +88,14 @@ and watching into a taste: title ids it is drawn to and away from. The web app p
 which finds similar titles with Elasticsearch's `more_like_this` over genres, people, synopsis and
 title, leaving out what the profile has seen. Catalog never learns who the profile is, and no service
 calls another. Removing a title from the watching history removes it from the taste too.
+
+**Account security.** Every sign-in is a device the account can see and end; the gateway drops its
+browser session at once instead of waiting for the access token to expire. A profile can be locked
+with a PIN: the right one marks it open for that sign-in only, in a claim of its access tokens, and
+Streaming refuses the profile without it, so going past the web app does not help. Auth announces
+each sign-in with `SignedIn`, and Notification mails an alert when it has not seen that kind of
+device for the account in 30 days. The alert carries a one-click unsubscribe (RFC 8058); only the
+device's name is kept, never its address or full `User-Agent`.
 
 **Account deletion.** Auth anonymizes the account and publishes `UserDeleted`. Billing deletes the
 Stripe customer, which cancels the subscription at once, and keeps the invoices without card
