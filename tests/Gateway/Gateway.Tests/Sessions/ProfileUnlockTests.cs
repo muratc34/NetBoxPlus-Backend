@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 
 namespace Gateway.Tests.Sessions;
 
@@ -24,7 +25,11 @@ public sealed class ProfileUnlockTests(ValkeyFixture valkey)
         Assert.True(unlocked.Headers.CacheControl?.NoStore);
         Assert.Equal(profile, Assert.Single(harness.Auth.ProfileUnlocks).ProfileId);
         Assert.Equal(refreshesBefore + 1, harness.Auth.RefreshCalls);
-        Assert.Equal(HttpStatusCode.OK, (await browser.SendAsync(HttpMethod.Get, "/session")).StatusCode);
+
+        var session = await browser.SendAsync(HttpMethod.Get, "/session");
+        Assert.Equal(HttpStatusCode.OK, session.StatusCode);
+        var opened = JsonDocument.Parse(await session.Content.ReadAsStringAsync(Cancellation)).RootElement.GetProperty("unlockedProfiles");
+        Assert.Equal([profile.ToString()], opened.EnumerateArray().Select(item => item.GetString()));
     }
 
     [Fact]
