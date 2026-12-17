@@ -52,7 +52,7 @@
   </ItemGroup>
 
   <ItemGroup Label="Search">
-    <PackageVersion Include="Elastic.Clients.Elasticsearch" Version="9.5.3" />
+    <PackageVersion Include="Elastic.Clients.Elasticsearch" Version="9.6.2" />
   </ItemGroup>
 
   <ItemGroup Label="Cache">
